@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strykora · Client Content Package</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A2540;
+    --blue: #2E8FD4;
+    --blue-dim: #1a5a8a;
+    --white: #ffffff;
+    --off-white: #f4f7fb;
+    --gray: #8a9bb0;
+    --border: #1e3a56;
+    --success: #22c55e;
+    --card-bg: #0d2d4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--white); font-family: 'Barlow', sans-serif; min-height: 100vh; }
+  header { background: #061828; border-bottom: 2px solid var(--blue); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 2px; color: var(--white); text-transform: uppercase; }
+  .logo span { color: var(--blue); }
+  .tagline { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--gray); text-transform: uppercase; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+  .page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .page-title span { color: var(--blue); }
+  .page-sub { color: var(--gray); font-size: 14px; margin-bottom: 36px; }
+  .section-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .intake-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .intake-grid.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); }
+  .field input, .field textarea, .field select { background: #061828; border: 1px solid var(--border); border-radius: 6px; color: var(--white); font-family: 'Barlow', sans-serif; font-size: 14px; padding: 10px 14px; outline: none; transition: border-color 0.2s; width: 100%; }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field input:focus, .field textarea:focus { border-color: var(--blue); }
+  .generate-btn { background: var(--blue); border: none; border-radius: 6px; color: var(--white); cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 2px; padding: 14px 40px; text-transform: uppercase; transition: background 0.2s, transform 0.1s; margin-top: 10px; display: block; width: 100%; }
+  .generate-btn:hover { background: #1a6aaa; transform: translateY(-1px); }
+  .generate-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; }
+  #output-section { display: none; margin-top: 48px; }
+  .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+  .output-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .copy-all-btn { background: transparent; border: 1px solid var(--blue); border-radius: 6px; color: var(--blue); cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 8px 20px; text-transform: uppercase; transition: all 0.2s; }
+  .copy-all-btn:hover { background: var(--blue); color: var(--white); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab-btn { background: #061828; border: 1px solid var(--border); border-radius: 6px 6px 0 0; color: var(--gray); cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 8px 18px; text-transform: uppercase; transition: all 0.2s; border-bottom: none; }
+  .tab-btn.active { background: var(--card-bg); color: var(--blue); border-color: var(--blue); border-bottom-color: var(--card-bg); }
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+  .content-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+  .card-header { background: #0a2035; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; }
+  .card-label { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); }
+  .card-badge { font-size: 10px; padding: 3px 8px; border-radius: 3px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .badge-seo { background: #0f3d1a; color: #4ade80; border: 1px solid #16532b; }
+  .badge-copy { background: #1a2d4a; color: #7eb8e8; border: 1px solid #1e4a7a; }
+  .badge-schema { background: #2d1a0f; color: #fb923c; border: 1px solid #7c2d12; }
+  .card-body { padding: 16px 18px; position: relative; }
+  .copy-block { position: relative; margin-bottom: 6px; }
+  .copy-text { background: #061828; border: 1px solid var(--border); border-radius: 6px; color: #cbd5e1; font-family: 'Barlow', sans-serif; font-size: 14px; line-height: 1.6; padding: 12px 46px 12px 14px; white-space: pre-wrap; word-break: break-word; }
+  .copy-text.mono { font-family: 'Courier New', monospace; font-size: 12px; color: #86efac; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--navy); border: 1px solid var(--border); border-radius: 4px; color: var(--gray); cursor: pointer; padding: 5px 7px; transition: all 0.2s; display: flex; align-items: center; gap: 5px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+  .copy-btn:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .copy-btn.copied { background: #0f3d1a; color: var(--success); border-color: var(--success); }
+  .copy-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .char-count { font-size: 11px; color: var(--gray); margin-top: 4px; text-align: right; }
+  .char-count.over { color: #f87171; }
+  .char-count.ok { color: var(--success); }
+  .loading-state { text-align: center; padding: 60px 20px; display: none; }
+  .loading-state.visible { display: block; }
+  .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+  @media (max-width: 600px) { .intake-grid { grid-template-columns: 1fr; } .page-title { font-size: 26px; } header { padding: 14px 16px; } .container { padding: 24px 14px 60px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">STRYK<span>ORA</span></div>
+    <div class="tagline">SEO · Web Design · Louisiana</div>
+  </div>
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;">Client Content Package</div>
+</header>
+<div class="container">
+  <div class="page-title">Content <span>Generator</span></div>
+  <div class="page-sub">Fill in client details below — get a complete, SEO-ready content package with one click.</div>
+  <div class="section-label">Client Info</div>
+  <div class="intake-grid">
+    <div class="field"><label>Business Name</label><input type="text" id="bizName" placeholder="Elite Custom Automotive LLC"></div>
+    <div class="field"><label>Owner Name</label><input type="text" id="ownerName" placeholder="Colin Richard"></div>
+    <div class="field"><label>City</label><input type="text" id="city" placeholder="Lockport"></div>
+    <div class="field"><label>State</label><input type="text" id="state" placeholder="Louisiana" value="Louisiana"></div>
+    <div class="field"><label>Address</label><input type="text" id="address" placeholder="5609 LA-1, Lockport, LA 70374"></div>
+    <div class="field"><label>Phone</label><input type="text" id="phone" placeholder="(985) 258-1414"></div>
+    <div class="field"><label>Website URL</label><input type="text" id="website" placeholder="https://www.elitecustomauto.co"></div>
+    <div class="field"><label>Business Category</label><input type="text" id="category" placeholder="Auto Repair Shop"></div>
+  </div>
+  <div class="section-label">Services</div>
+  <div class="intake-grid">
+    <div class="field"><label>Primary Service (highest revenue)</label><input type="text" id="primaryService" placeholder="Lift Kits & Suspension"></div>
+    <div class="field"><label>Secondary Service</label><input type="text" id="service2" placeholder="Motor & Transmission"></div>
+    <div class="field"><label>Service 3</label><input type="text" id="service3" placeholder="Custom Wheels & Tires"></div>
+    <div class="field"><label>Service 4</label><input type="text" id="service4" placeholder="Auto Repair & Maintenance"></div>
+    <div class="field"><label>Service 5</label><input type="text" id="service5" placeholder="Window Tinting"></div>
+    <div class="field"><label>Service 6</label><input type="text" id="service6" placeholder="Ceramic Coating"></div>
+  </div>
+  <div class="section-label">Brand Details</div>
+  <div class="intake-grid full">
+    <div class="field"><label>Unique Selling Points / Notes</label><textarea id="usp" placeholder="Family owned, 10+ years experience, serves all of South Louisiana..."></textarea></div>
+    <div class="field"><label>Business Hours</label><input type="text" id="hours" placeholder="Mon-Fri 8am-5pm, Sat 8am-12pm"></div>
+  </div>
+  <button class="generate-btn" id="generateBtn" onclick="generatePackage()">Generate Content Package</button>
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    <div class="loading-text">Building your content package...</div>
+  </div>
+  <div id="output-section">
+    <div class="divider"></div>
+    <div class="output-header">
+      <div class="output-title" id="outputTitle">Content Package</div>
+      <button class="copy-all-btn" onclick="copyAll()">Copy All Pages</button>
+    </div>
+    <div class="tabs" id="tabBar"></div>
+    <div id="pageContent"></div>
+  </div>
+</div>
+<script>
+const PAGES=['Home','Services','About','Contact','SEO Meta','Schema'];
+let generatedData={};
+function getFormData(){return{bizName:document.getElementById('bizName').value||'[Business Name]',ownerName:document.getElementById('ownerName').value||'[Owner]',city:document.getElementById('city').value||'[City]',state:document.getElementById('state').value||'Louisiana',address:document.getElementById('address').value||'[Address]',phone:document.getElementById('phone').value||'[Phone]',website:document.getElementById('website').value||'[Website]',category:document.getElementById('category').value||'Local Business',primaryService:document.getElementById('primaryService').value||'[Primary Service]',service2:document.getElementById('service2').value||'',service3:document.getElementById('service3').value||'',service4:document.getElementById('service4').value||'',service5:document.getElementById('service5').value||'',service6:document.getElementById('service6').value||'',usp:document.getElementById('usp').value||'Locally owned, experienced team.',hours:document.getElementById('hours').value||'Mon-Fri 8am-5pm'};}
+function getServices(d){return[d.primaryService,d.service2,d.service3,d.service4,d.service5,d.service6].filter(Boolean);}
+function buildPageData(d){const services=getServices(d);const loc=d.city+', '+d.state;return{'Home':[{label:'H1',badge:'copy',text:d.primaryService+' in '+loc+' | '+d.bizName},{label:'H2 - Above Fold',badge:'copy',text:d.city+"'s Trusted "+d.category+' for '+d.primaryService+' and More'},{label:'Hero Body Copy',badge:'copy',text:'Looking for a reliable '+d.category.toLowerCase()+' in '+loc+'? '+d.bizName+' has been serving drivers across South Louisiana with expert '+d.primaryService.toLowerCase()+(d.service2?', '+d.service2.toLowerCase():'')+', and full-service auto care. Whether you need a custom build or a routine repair, our team delivers quality work you can trust.\n\nCall us today or stop by our shop at '+d.address+'.'},{label:'H2 - Services Section',badge:'copy',text:d.category+' Services in '+loc},{label:'Services Intro',badge:'copy',text:'At '+d.bizName+', we offer a full range of automotive services built for '+d.city+' drivers. From '+d.primaryService.toLowerCase()+' to everyday maintenance, we handle it all under one roof. '+d.usp},{label:'CTA Block',badge:'copy',text:'Ready to get started? Contact '+d.bizName+' in '+loc+' today. Call '+d.phone+' or visit us at '+d.address+". We're open "+d.hours+'.'}],'Services':services.map(function(svc,i){return{label:svc+' - Page Section',badge:'copy',text:'H2: '+svc+' in '+loc+'\n\nLooking for '+svc.toLowerCase()+' in '+d.city+'? '+d.bizName+' specializes in '+svc.toLowerCase()+' for drivers across South Louisiana. Our experienced team uses quality parts and proven techniques to deliver results that last.\n\n'+(i===0?d.usp:'We serve '+d.city+' and surrounding areas with the same attention to detail on every job.')+'\n\nCall '+d.phone+' to schedule your '+svc.toLowerCase()+' today.'};}),About:[{label:'H1',badge:'copy',text:'About '+d.bizName+' - '+d.category+' in '+loc},{label:'H2',badge:'copy',text:'Locally Owned. South Louisiana Built.'},{label:'About Body Copy',badge:'copy',text:d.bizName+' is a locally owned '+d.category.toLowerCase()+' serving '+d.city+' and the surrounding communities of South Louisiana. Founded by '+d.ownerName+', our shop was built on a simple idea: give every customer honest work at a fair price.\n\nWe specialize in '+d.primaryService.toLowerCase()+(d.service2?', '+d.service2.toLowerCase():'')+(d.service3?', '+d.service3.toLowerCase():'')+', and more. '+d.usp+'\n\nWhen you bring your vehicle to '+d.bizName+", you're not a number, you're a neighbor. Stop by "+d.address+' or call us at '+d.phone+' to talk to our team.'}],Contact:[{label:'H1',badge:'copy',text:'Contact '+d.bizName+' in '+loc},{label:'H2',badge:'copy',text:'Get in Touch with Your '+d.city+' '+d.category},{label:'Contact Intro',badge:'copy',text:'Have questions about '+d.primaryService.toLowerCase()+' or ready to schedule a service? The team at '+d.bizName+' is here to help. Reach out by phone, drop by our shop, or fill out the form below.'},{label:'NAP Block',badge:'seo',text:d.bizName+'\n'+d.address+'\n'+d.phone+'\n'+d.website},{label:'Hours',badge:'copy',text:'Hours: '+d.hours}],'SEO Meta':[{label:'Home - Title Tag',badge:'seo',charLimit:60,text:d.primaryService+' '+d.city+' LA | '+d.bizName},{label:'Home - Meta Description',badge:'seo',charLimit:155,text:d.bizName+' offers expert '+d.primaryService.toLowerCase()+' and auto services in '+d.city+', LA. Locally owned, trusted by South Louisiana drivers. Call '+d.phone+'.'},{label:'About - Title Tag',badge:'seo',charLimit:60,text:'About Us | '+d.bizName+' - '+d.category+' in '+d.city+' LA'},{label:'About - Meta Description',badge:'seo',charLimit:155,text:'Learn about '+d.bizName+', a locally owned '+d.category.toLowerCase()+' in '+d.city+', LA. Serving South Louisiana with honest work and quality service. '+d.phone+'.'},{label:'Contact - Title Tag',badge:'seo',charLimit:60,text:'Contact '+d.bizName+' | '+d.category+' in '+d.city+' LA'},{label:'Contact - Meta Description',badge:'seo',charLimit:155,text:'Contact '+d.bizName+' in '+d.city+', LA. Call '+d.phone+' or visit '+d.address+'. Your trusted '+d.category.toLowerCase()+' in South Louisiana.'},{label:'Image Alt Text Formula',badge:'seo',text:'Formula: [keyword]-[city]-louisiana-[descriptor]\n\nExamples:\n- '+d.primaryService.toLowerCase().replace(/ /g,'-')+'-'+d.city.toLowerCase().replace(/ /g,'-')+'-louisiana-shop-exterior\n- '+d.primaryService.toLowerCase().replace(/ /g,'-')+'-'+d.city.toLowerCase().replace(/ /g,'-')+'-louisiana-before-after\n- '+d.category.toLowerCase().replace(/ /g,'-')+'-'+d.city.toLowerCase().replace(/ /g,'-')+'-louisiana-team-photo'}].concat(services.map(function(svc){return{label:svc+' - Title Tag',badge:'seo',charLimit:60,text:svc+' in '+d.city+' LA | '+d.bizName};})).concat(services.map(function(svc){return{label:svc+' - Meta Description',badge:'seo',charLimit:155,text:'Need '+svc.toLowerCase()+' in '+d.city+', Louisiana? '+d.bizName+' delivers quality results for South Louisiana drivers. Call '+d.phone+' to schedule today.'};}))),Schema:[{label:'LocalBusiness Schema - paste into head',badge:'schema',mono:true,text:buildSchema(d,services)}]};}
+function buildSchema(d,services){var obj={"@context":"https://schema.org","@type":["LocalBusiness","AutoRepair"],"name":d.bizName,"description":d.bizName+' is a locally owned '+d.category.toLowerCase()+' in '+d.city+', Louisiana.',"url":d.website,"telephone":d.phone,"address":{"@type":"PostalAddress","streetAddress":d.address.split(',')[0]||d.address,"addressLocality":d.city,"addressRegion":"LA","addressCountry":"US"},"openingHours":d.hours,"hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":services.map(function(svc){return{"@type":"Offer","itemOffered":{"@type":"Service","name":svc,"description":'Professional '+svc.toLowerCase()+' in '+d.city+', Louisiana'}};})}}; return '<script type="application/ld+json">\n'+JSON.stringify(obj,null,2)+'\n<\/script>';}
+function copyToClipboard(text,btn){navigator.clipboard.writeText(text).then(function(){var original=btn.innerHTML;btn.classList.add('copied');btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied!';setTimeout(function(){btn.classList.remove('copied');btn.innerHTML=original;},2000);});}
+function renderBlock(item){var charCount=item.charLimit?'<div class="char-count '+(item.text.length>item.charLimit?'over':'ok')+'">'+item.text.length+' / '+item.charLimit+' chars</div>':'';var badgeClass=item.badge==='seo'?'badge-seo':item.badge==='schema'?'badge-schema':'badge-copy';var badgeLabel=item.badge==='seo'?'SEO':item.badge==='schema'?'Schema':'Copy';return '<div class="content-card"><div class="card-header"><span class="card-label">'+item.label+'</span><span class="card-badge '+badgeClass+'">'+badgeLabel+'</span></div><div class="card-body"><div class="copy-block"><div class="copy-text'+(item.mono?' mono':'')+'">'+escapeHtml(item.text)+'</div><button class="copy-btn" onclick="copyToClipboard('+JSON.stringify(item.text)+', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>'+charCount+'</div></div>';}
+function escapeHtml(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderTabs(activeTab){document.getElementById('tabBar').innerHTML=PAGES.map(function(p){return'<button class="tab-btn'+(p===activeTab?' active':'')+'" onclick="switchTab(\''+p+'\')">'+p+'</button>';}).join('');}
+function renderPageContent(pageName){var items=generatedData[pageName]||[];document.getElementById('pageContent').innerHTML=items.map(renderBlock).join('');}
+function switchTab(name){renderTabs(name);renderPageContent(name);}
+function generatePackage(){var d=getFormData();var btn=document.getElementById('generateBtn');var loader=document.getElementById('loadingState');btn.disabled=true;loader.classList.add('visible');setTimeout(function(){generatedData=buildPageData(d);loader.classList.remove('visible');btn.disabled=false;document.getElementById('outputTitle').textContent=d.bizName+' - Content Package';var out=document.getElementById('output-section');out.style.display='block';renderTabs('Home');renderPageContent('Home');out.scrollIntoView({behavior:'smooth',block:'start'});},900);}
+function copyAll(){var allText=PAGES.map(function(page){var items=generatedData[page]||[];return'===== '+page.toUpperCase()+' =====\n\n'+items.map(function(i){return'-- '+i.label+' --\n'+i.text;}).join('\n\n');}).join('\n\n\n');navigator.clipboard.writeText(allText).then(function(){var btn=document.querySelector('.copy-all-btn');var original=btn.textContent;btn.textContent='Copied!';btn.style.background='var(--blue)';btn.style.color='var(--white)';setTimeout(function(){btn.textContent=original;btn.style.background='';btn.style.color='';},2500);});}
+</script>
+</body>
+</html>
